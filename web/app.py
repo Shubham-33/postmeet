@@ -1,7 +1,7 @@
 """Postmeet — Flask backend.
 
 Extracts decisions and action items from meeting transcripts (or shared
-Google Doc URLs) using NVIDIA NIM (gpt-oss-20b primary + nemotron-3-super-120b fallback,
+Google Doc URLs) using NVIDIA NIM (minimax-m3.1-flash primary + laguna-xs-2.1 fallback,
 OpenAI-compatible endpoint, JSON response mode). Renders a single-page UI;
 dispatches per-action Calendar / Gmail prefills client-side via URL specs (no OAuth).
 
@@ -35,11 +35,11 @@ API_KEY: Final[str | None] = os.environ.get("NVIDIA_API_KEY") or os.environ.get(
 if not API_KEY:
     raise RuntimeError("Set NVIDIA_API_KEY in .env")
 
-# Fast primary for low, predictable latency (~2-3s), with a higher-capacity
-# fallback tried only if the primary errors — keeps the app responsive for
+# Fast primary for low, predictable latency (~3-5s), with a fallback from a
+# different vendor tried only if the primary errors — keeps the app responsive for
 # anyone testing it, even months later. Override with NIM_MODEL to pin one model.
-PRIMARY_MODEL: Final[str] = "openai/gpt-oss-20b"
-FALLBACK_MODEL: Final[str] = "nvidia/nemotron-3-super-120b-a12b"
+PRIMARY_MODEL: Final[str] = "minimaxai/minimax-m3.1-flash"
+FALLBACK_MODEL: Final[str] = "poolside/laguna-xs-2.1"
 MODEL_NAME: Final[str] = os.environ.get("NIM_MODEL", "").strip() or PRIMARY_MODEL
 # If the user pinned a model, honor only that; otherwise try primary then fallback.
 MODEL_CHAIN: Final[tuple[str, ...]] = (

@@ -6,7 +6,7 @@
 ---
 
 
-> **Update (Oct 2026): forced model migration.** NVIDIA retired `meta/llama-3.1-8b-instruct` and `llama-3.1-70b-instruct` (HTTP 410, EOL 2026-08-26), which took the live API down. Production now runs `openai/gpt-oss-20b` (primary, ~8s) with `nvidia/nemotron-3-super-120b-a12b` as fallback. Latency is ~3x the original 8B because both are reasoning models. Lesson: a hosted-model dependency needs an EOL watch and a scheduled health check, not just a fallback chain. The rest of this document records the original Llama decisions as made.
+> **Update (Oct–Dec 2026): two forced model migrations.** NVIDIA retired `meta/llama-3.1-8b-instruct` and `llama-3.1-70b-instruct` (HTTP 410, EOL 2026-08-26), which took the live API down. The Oct replacements, `openai/gpt-oss-20b` + `nvidia/nemotron-3-super-120b-a12b`, were themselves retired (EOL 2026-11-18 and 2026-10-03). Production now runs `minimaxai/minimax-m3.1-flash` (primary, ~3–5s) with `poolside/laguna-xs-2.1` as fallback — chosen by scanning the live catalog and spot-checking extraction quality (Laguna resolves "by Friday" one day late, so it is fallback only). Lesson: on the free hosted tier, model churn is a ~quarterly event; a fallback chain doesn't help when every model in it ages out together. It needs a scheduled health check that calls `/extract`, not just `/`. The rest of this document records the original Llama decisions as made.
 
 ## 1. What shipped
 
