@@ -62,6 +62,22 @@ def test_missing_api_key_raises(monkeypatch):
     importlib.import_module("app")
 
 
+@pytest.mark.parametrize("raw", [
+    "nvapi-abc",
+    "  nvapi-abc\n",
+    "Bearer nvapi-abc",
+    "bearer   nvapi-abc",
+    '"Bearer nvapi-abc"',
+    "'nvapi-abc'",
+])
+def test_clean_api_key_strips_paste_artifacts(app_mod, raw):
+    assert app_mod.clean_api_key(raw) == "nvapi-abc"
+
+
+def test_clean_api_key_none_is_empty(app_mod):
+    assert app_mod.clean_api_key(None) == ""
+
+
 # ---------- system_instruction ----------
 
 def test_system_instruction_includes_today(app_mod):

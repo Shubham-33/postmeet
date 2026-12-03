@@ -31,7 +31,16 @@ from flask import Flask, Response, jsonify, make_response, render_template, requ
 
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
-API_KEY: Final[str | None] = os.environ.get("NVIDIA_API_KEY") or os.environ.get("NIM_API_KEY")
+
+def clean_api_key(raw: str | None) -> str:
+    """Normalize a pasted key: drop whitespace, quotes and a stray ``Bearer `` prefix."""
+    key = (raw or "").strip().strip("\"'").strip()
+    if key.lower().startswith("bearer "):
+        key = key[len("bearer "):].strip()
+    return key
+
+
+API_KEY: Final[str] = clean_api_key(os.environ.get("NVIDIA_API_KEY") or os.environ.get("NIM_API_KEY"))
 if not API_KEY:
     raise RuntimeError("Set NVIDIA_API_KEY in .env")
 
